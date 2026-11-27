@@ -5,9 +5,9 @@ import '@/styles/globals.css'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'StockPilot - Sales Management Platform',
-  description: 'AI-powered CRM for sales teams',
-  keywords: ['CRM', 'Sales', 'AI', 'Management'],
+  title: 'StockPilot — Система складского учёта',
+  description: 'Веб-приложение для учёта товаров, складских остатков и движения продукции. Курсовая работа по базам данных.',
+  keywords: ['складской учёт', 'товары', 'остатки', 'движение товаров', 'PostgreSQL'],
 }
 
 export default function RootLayout({
