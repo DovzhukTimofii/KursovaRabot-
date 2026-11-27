@@ -5,9 +5,9 @@ import '@/styles/globals.css'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'StockPilot — Система складского учёта',
-  description: 'Веб-приложение для учёта товаров, складских остатков и движения продукции. Курсовая работа по базам данных.',
-  keywords: ['складской учёт', 'товары', 'остатки', 'движение товаров', 'PostgreSQL'],
+  title: 'StockPilot — Система складського обліку',
+  description: 'Вебзастосунок для обліку товарів, складських залишків і руху продукції. Курсова робота з баз даних.',
+  keywords: ['складський облік', 'товари', 'залишки', 'рух товарів', 'PostgreSQL'],
 }
 
 export default function RootLayout({
@@ -16,7 +16,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="uk" suppressHydrationWarning>
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </head>
