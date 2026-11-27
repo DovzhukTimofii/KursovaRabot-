@@ -1,60 +1,184 @@
-# StockPilot — Inventory Management System
+# StockPilot — система складского учёта предприятия
 
-Warehouse and inventory management: product catalog with SKUs, multi-location stock, full movement history, low-stock alerts, CSV import/export, and reports.
+**Курсовая работа по дисциплине «Базы данных»**  
+**Тема № 19: «База данных складского учёта предприятия»**
 
-## Tech Stack
-Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS, Supabase (PostgreSQL + Auth + RLS), Recharts, Zod.
+- **Автор:** Довжук Тимофій
+- **Учебное заведение:** Optima College
+- **Специальность:** Компьютерные науки
+- **Курс:** 4-й
+- **Год:** 2026
 
-## Features
-- 📦 Product catalog: search, category filter, column sorting, inline CRUD, margin calculation
-- 🔁 Movement journal: inbound / outbound / adjustments with reasons and user attribution
-- ⚠️ Low-stock alerts: min-stock thresholds surface on dashboard and in tables
-- 🏬 Multi-location stock (warehouse, shop floor, ...)
-- 📄 CSV export (client-side + API route `/api/products/export`)
-- 📊 Reports: stock value by category, inventory turnover, dead stock, shrinkage
-- 🔐 Roles: admin / manager / warehouse; RLS per organization
-- ⚛️ **Transactional stock updates**: `register_movement()` PostgreSQL function inserts the movement and updates stock atomically — no drift between journal and quantities
+## 1. Назначение проекта
 
-## Quick Start
-```bash
-npm install
-cp .env.example .env.local   # Supabase credentials
-# Run sql/schema.sql in Supabase SQL editor
-npm run db:seed
-npm run dev
+StockPilot — веб-приложение для автоматизации складского учёта предприятия. Система предназначена для хранения сведений о товарах, складах и поставщиках, регистрации поступлений и списаний, контроля текущих остатков и просмотра истории складских операций.
+
+Цель курсовой работы — спроектировать и реализовать базу данных, которая обеспечивает централизованное хранение складской информации, поддерживает целостность связанных данных и позволяет отслеживать изменения количества товаров.
+
+## 2. Основные задачи
+
+- хранение каталога товаров с артикулами (SKU), категориями, единицами измерения, ценами и минимальными остатками;
+- ведение списка складов и других мест хранения;
+- учёт количества каждого товара в каждом месте хранения;
+- регистрация поступлений, списаний и корректировок;
+- сохранение истории операций с указанием причины, пользователя и времени;
+- хранение информации о поставщиках;
+- разграничение доступа пользователей на основе ролей и организации;
+- отображение предупреждений о низком остатке и формирование отчётов;
+- экспорт сведений о товарах и остатках в CSV.
+
+## 3. Функциональность
+
+| Раздел | Назначение |
+|---|---|
+| Dashboard | Сводная информация о состоянии склада и предупреждения о низких остатках |
+| Products | Каталог товаров, поиск, фильтрация и редактирование |
+| Movements | Журнал поступлений, списаний и корректировок |
+| Suppliers | Справочник поставщиков |
+| Reports | Отчёты по складским остаткам и движению товаров |
+| Settings | Настройки мест хранения и пользователей |
+
+## 4. Структура базы данных
+
+База данных построена на PostgreSQL и включает следующие основные таблицы:
+
+| Таблица | Назначение |
+|---|---|
+| `organizations` | Предприятия или организации, данные которых учитываются отдельно |
+| `users` | Пользователи системы, их роли и принадлежность к организации |
+| `products` | Товары, артикулы, категории, цены и минимальные остатки |
+| `locations` | Склады и другие места хранения |
+| `stock` | Текущее количество товара в конкретном месте хранения |
+| `movements` | История поступлений, списаний и корректировок |
+| `suppliers` | Информация о поставщиках |
+
+### Связи и ограничения
+
+- Каждая запись товара, склада и поставщика относится к определённой организации.
+- Для товара действует ограничение уникальности пары `(org_id, sku)`: один артикул не может повторяться в пределах одной организации.
+- Таблица `stock` использует составной первичный ключ `(product_id, location_id)`.
+- Внешние ключи связывают движения с товарами, местами хранения, организациями и пользователями.
+- Для типа складской операции предусмотрено ограничение допустимых значений: `in`, `out`, `adjust`.
+
+### Транзакционная регистрация движения
+
+В `sql/schema.sql` определена PostgreSQL-функция `register_movement()`. Она регистрирует складскую операцию и обновляет соответствующий остаток в рамках одного вызова базы данных. Это позволяет хранить журнал операций вместе с актуальным количеством товара и уменьшает риск расхождения этих данных.
+
+Для ограничения доступа включён механизм Row Level Security (RLS). В SQL-файле определены политики доступа к основным таблицам с учётом организации пользователя.
+
+## 5. Технологии
+
+- **Frontend и серверная часть:** Next.js 15, React 19, TypeScript.
+- **Стилизация:** Tailwind CSS.
+- **База данных:** PostgreSQL через Supabase.
+- **Авторизация и доступ к данным:** Supabase Auth и Row Level Security.
+- **Работа с формами и проверка данных:** React Hook Form, Zod.
+- **Графики:** Recharts.
+- **Иконки:** Lucide React.
+
+## 6. Структура проекта
+
+```text
+.
+├── scripts/          # Скрипты подготовки демонстрационных данных
+├── screenshots/      # Изображения интерфейса
+├── sql/
+│   └── schema.sql    # Таблицы, связи, функция и политики RLS
+├── src/
+│   ├── app/          # Страницы приложения и API-маршруты
+│   ├── lib/          # Подключение к Supabase и вспомогательные функции
+│   ├── styles/       # Глобальные стили
+│   └── types/        # Типы TypeScript
+├── .env.example      # Пример переменных окружения
+├── DEPLOYMENT.md     # Заметки по развёртыванию
+└── package.json      # Зависимости и команды проекта
 ```
-No external API keys needed — the app is fully functional with Supabase alone (UI pages also render with demo data before seeding).
 
-## Demo Credentials
-`demo@example.com` / `Demo123!` (create in Supabase Auth dashboard, then seed).
+## 7. Установка и запуск
 
-## Architecture Highlights
-- Stock is **materialized** in the `stock` table and updated only through the `register_movement` RPC — single source of truth, atomic, auditable.
-- DB-level `UNIQUE(org_id, sku)` prevents duplicate SKUs per organization.
-- Dense-table UI with monospace SKUs, optimized for scanning hundreds of rows.
+### Требования
 
-## Deployment
-Supabase (schema + seed) → Vercel (env vars) → deploy. See [DEPLOYMENT.md](DEPLOYMENT.md).
+- Node.js версии 20 или новее;
+- npm;
+- проект Supabase с базой PostgreSQL.
 
-## License
-MIT
+### Шаги запуска
 
-## Как пользоваться (Usage guide)
+1. Склонировать репозиторий и перейти в его каталог:
 
-![Live demo](screenshots/demo.gif)
+   ```bash
+   git clone https://github.com/DovzhukTimofii/KursovaRabotaByTinofyy.git
+   cd KursovaRabotaByTinofyy
+   ```
 
-### 1. Лендинг
-![Landing](screenshots/landing.png)
-Обзор системы. Вход: `demo@example.com / Demo123!`.
+2. Установить зависимости:
 
-### 2. Товары
-![Products](screenshots/products.png)
-Поиск по SKU/названию, фильтр категорий, сортировка кликом по заголовку колонки. Красный бейдж **low** — остаток ниже минимума. **Add** открывает inline-форму, **Export** скачивает CSV с остатками.
+   ```bash
+   npm install
+   ```
 
-### 3. Дашборд
-![Dashboard](screenshots/dashboard.png)
-Стоимость склада, количество SKU и блок **Low Stock Alerts** — товары, которые пора заказывать. Графики: приход/расход за неделю и топ продаж.
+3. Создать файл локальных переменных окружения:
 
-### 4. Движения
-![Movements](screenshots/movements.png)
-Журнал каждой операции: тип (приход/списание/корректировка), причина, кто и когда. **Register** фиксирует новое движение — остаток обновится атомарно (PostgreSQL RPC).
+   ```bash
+   cp .env.example .env.local
+   ```
+
+   В Windows PowerShell вместо последней команды можно использовать:
+
+   ```powershell
+   Copy-Item .env.example .env.local
+   ```
+
+4. Заполнить `.env.local` значениями из настроек своего проекта Supabase:
+
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `SUPABASE_SERVICE_ROLE_KEY`
+   - `NEXT_PUBLIC_APP_URL`
+
+   **Важно:** `SUPABASE_SERVICE_ROLE_KEY` является секретным ключом. Его нельзя публиковать, добавлять в клиентский код или коммитить в Git.
+
+5. Открыть SQL Editor в Supabase и выполнить содержимое файла `sql/schema.sql`.
+
+6. При необходимости создать пользователя для входа в разделе Supabase Authentication. Скрипт заполнения данных добавляет запись пользователя в таблицу `users`, но учётную запись для входа через Supabase Auth нужно создать отдельно.
+
+7. Заполнить базу демонстрационными данными:
+
+   ```bash
+   npm run db:seed
+   ```
+
+8. Запустить приложение:
+
+   ```bash
+   npm run dev
+   ```
+
+   После запуска открыть [http://localhost:3000](http://localhost:3000).
+
+## 8. Команды проекта
+
+| Команда | Действие |
+|---|---|
+| `npm run dev` | Запуск режима разработки |
+| `npm run build` | Сборка приложения |
+| `npm run start` | Запуск собранного приложения |
+| `npm run type-check` | Проверка типов TypeScript |
+| `npm run db:seed` | Добавление демонстрационных данных в Supabase |
+
+## 9. Материалы проекта
+
+- [SQL-схема базы данных](sql/schema.sql)
+- [Инструкция по развёртыванию](DEPLOYMENT.md)
+- [Спецификация функциональности](PRODUCT_SPEC.md)
+- [Скриншоты интерфейса](screenshots/)
+
+## 10. Основа проекта и лицензия
+
+Работа выполнена на основе открытого проекта [Rustambek-dot/stockpilot-inventory](https://github.com/Rustambek-dot/stockpilot-inventory), распространяемого по лицензии MIT. Исходная лицензия и сведения об авторстве сохранены в файле [LICENSE](LICENSE).
+
+В рамках курсовой работы проект используется как программная основа для изучения и представления системы складского учёта, её структуры базы данных и принципов работы с данными. Дальнейшие изменения и дополнения в репозитории следует отражать отдельными коммитами.
+
+---
+
+**Довжук Тимофій · Курсовая работа № 19 · 2026**
