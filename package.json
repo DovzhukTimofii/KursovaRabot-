@@ -1,7 +1,7 @@
 {
   "name": "stockpilot-inventory",
   "version": "0.1.0",
-  "description": "Система складского учёта предприятия — курсовая работа №19",
+  "description": "Система складського обліку підприємства — курсова робота №19",
   "private": true,
   "scripts": {
     "dev": "next dev",
